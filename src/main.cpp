@@ -27,6 +27,10 @@ void Movement(float dt) {
 		direct.x += 1;
 	}
 
+	if (IsKeyDown(KEY_LEFT_SHIFT)) {
+		speed += 50;
+	}
+
 	// Normalize direction để tránh di chuyển nhanh hơn khi đi chéo
 	if (direct.x != 0.0f || direct.y != 0.0f)
 	{
@@ -60,8 +64,7 @@ void Movement(float dt) {
 }
 
 
-void update() {
-	float dt = GetFrameTime();
+void update(float dt) {
 	Movement(dt);
 }
 
@@ -75,33 +78,35 @@ int main() {
 
 	SetTargetFPS(60);
 
+	// Circle properties
+	float circleRadius = 25.0f;
+
+	// Axe properties
 	const float axeSize = 50.0f;
 	const float axeSpeed = 300.0f;
 
 	float axeX = 400.0f;
 	float axeY = 0.0f;
 
-	int direction = 5; 
+	float direction = 2.5f; 
 
 	while (!WindowShouldClose()) {
-		BeginDrawing();
-		ClearBackground(RAYWHITE);
-
-		update();
-
-		DrawText("Hello World", 10, 10, 20, DARKGRAY);
-		DrawCircle(position.x, position.y, 25, BLUE);
-
-		// Draw axe
-		DrawRectangle(axeX, axeY, axeSize, axeSize, RED);
-
 		float dt = GetFrameTime();
+
+		update(dt);
 
 		float windowWidth = (float)GetScreenWidth();
 		float windowHeight = (float)GetScreenHeight();
 
+		// Circle edges
+		float leftCircleX = position.x - circleRadius;
+		float rightCircleX = position.x + circleRadius;
+		float topCircleY = position.y - circleRadius;
+		float bottomCircleY = position.y + circleRadius;
+
+
 		// Update axe position
-		axeY += direction; // Move axe downwards
+		axeY += direction * axeSpeed * dt; // Move axe downwards
 
 		// Check bottom boundary
 		if (axeY + axeSize >= windowHeight) {
@@ -112,8 +117,34 @@ int main() {
 		// Check top boundary
 		if (axeY <= 0.0f) {
 			axeY = 0.0f;
-			direction = 10.0f;
+			direction = -direction;
 		}
+
+		// Axe edges
+		float leftAxeX = axeX;
+		float rightAxeX = axeX + axeSize;
+		float topAxeY = axeY;
+		float bottomAxeY = axeY + axeSize;
+
+		// Collision detection
+		bool collision =
+			leftCircleX < rightAxeX &&
+			rightCircleX > leftAxeX &&
+			topCircleY < bottomAxeY &&
+			bottomCircleY > topAxeY;
+
+		if (collision) {
+			DrawText("COLLISION!", 10, 40, 20, RED);
+		}
+
+		BeginDrawing();
+		ClearBackground(RAYWHITE);
+
+		DrawText("Hello World", 10, 10, 20, DARKGRAY);
+		DrawCircle(position.x, position.y, circleRadius, BLUE);
+
+		// Draw axe
+		DrawRectangle(axeX, axeY, axeSize, axeSize, RED);
 
 		EndDrawing();
 	}
