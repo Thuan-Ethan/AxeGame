@@ -44,8 +44,8 @@ void Movement(float dt) {
 	position.y += direct.y * speed * dt;
 
 	// Get current window dimensions
-	int windowWidth = (float)GetScreenWidth();
-	int windowHeight = (float)GetScreenHeight();
+	float windowWidth = (float)GetScreenWidth();
+	float windowHeight = (float)GetScreenHeight();
 
 	// Calculate the boundaries based on the radius of the circle
 	float minX = radius;
@@ -75,8 +75,13 @@ int main() {
 
 	SetTargetFPS(60);
 
-	int axeX = 400;
-	int axeY = 0;
+	const float axeSize = 50.0f;
+	const float axeSpeed = 300.0f;
+
+	float axeX = 400.0f;
+	float axeY = 0.0f;
+
+	int direction = 5; 
 
 	while (!WindowShouldClose()) {
 		BeginDrawing();
@@ -88,11 +93,27 @@ int main() {
 		DrawCircle(position.x, position.y, 25, BLUE);
 
 		// Draw axe
-		DrawRectangle(axeX, axeY, 50, 50, RED);
+		DrawRectangle(axeX, axeY, axeSize, axeSize, RED);
+
+		float dt = GetFrameTime();
+
+		float windowWidth = (float)GetScreenWidth();
+		float windowHeight = (float)GetScreenHeight();
 
 		// Update axe position
-		axeY += 10; // Move axe downwards
+		axeY += direction; // Move axe downwards
 
+		// Check bottom boundary
+		if (axeY + axeSize >= windowHeight) {
+			axeY = windowHeight - axeSize; // Clamp to bottom
+			direction = -direction; // Reverse direction
+		}
+
+		// Check top boundary
+		if (axeY <= 0.0f) {
+			axeY = 0.0f;
+			direction = 10.0f;
+		}
 
 		EndDrawing();
 	}
